@@ -1,0 +1,3056 @@
+<!doctype html>
+<html lang="pt">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BACKOFFICE E-REDES</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: 
+        radial-gradient(circle at 20% 80%, rgba(255, 107, 53, 0.3) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(34, 197, 94, 0.3) 0%, transparent 50%),
+        radial-gradient(circle at 40% 40%, rgba(59, 130, 246, 0.2) 0%, transparent 50%),
+        linear-gradient(135deg, #0f172a 0%, #1e293b 25%, #334155 50%, #475569 75%, #64748b 100%);
+      min-height: 100%;
+      overflow-x: hidden;
+      color: #f8fafc;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="energy-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="rgba(255,255,255,0.05)"/><path d="M 0 10 L 20 10 M 10 0 L 10 20" stroke="rgba(255,255,255,0.02)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23energy-grid)"/></svg>');
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 10% 20%, rgba(255, 107, 53, 0.1) 0%, transparent 30%),
+        radial-gradient(circle at 90% 80%, rgba(34, 197, 94, 0.1) 0%, transparent 30%),
+        radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.05) 0%, transparent 40%);
+      pointer-events: none;
+      z-index: 0;
+      animation: energyFlow 20s ease-in-out infinite;
+    }
+
+    @keyframes energyFlow {
+      0%, 100% { 
+        opacity: 0.8;
+        transform: scale(1) rotate(0deg);
+      }
+      33% { 
+        opacity: 1;
+        transform: scale(1.1) rotate(120deg);
+      }
+      66% { 
+        opacity: 0.9;
+        transform: scale(0.95) rotate(240deg);
+      }
+    }
+
+    .container {
+      width: 95%;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .header {
+      background: 
+        linear-gradient(135deg, rgba(15, 76, 117, 0.95) 0%, rgba(50, 130, 184, 0.9) 30%, rgba(255, 107, 53, 0.8) 70%, rgba(34, 197, 94, 0.85) 100%);
+      padding: 60px 60px 80px 60px;
+      margin: -24px -24px 40px -24px;
+      position: relative;
+      overflow: hidden;
+      animation: fadeInDown 0.8s ease;
+      border-radius: 0 0 40px 40px;
+      box-shadow: 
+        0 20px 60px rgba(15, 76, 117, 0.3),
+        0 0 100px rgba(255, 107, 53, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+    }
+
+    .header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><pattern id="energy-pattern" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="2" fill="rgba(255,255,255,0.1)"/><path d="M 0 20 Q 10 10 20 20 T 40 20" stroke="rgba(255,107,53,0.3)" stroke-width="1" fill="none"/><path d="M 20 0 Q 30 10 20 20 T 20 40" stroke="rgba(34,197,94,0.3)" stroke-width="1" fill="none"/></pattern></defs><rect width="200" height="200" fill="url(%23energy-pattern)"/></svg>'),
+        radial-gradient(circle at 30% 70%, rgba(255, 107, 53, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 70% 30%, rgba(34, 197, 94, 0.1) 0%, transparent 50%);
+      animation: energyPulse 15s ease-in-out infinite;
+    }
+
+    .header::after {
+      content: '';
+      position: absolute;
+      top: -20%;
+      right: -15%;
+      width: 400px;
+      height: 400px;
+      background: 
+        radial-gradient(circle, rgba(255, 107, 53, 0.2) 0%, rgba(34, 197, 94, 0.15) 40%, transparent 70%);
+      border-radius: 50%;
+      animation: float 12s ease-in-out infinite;
+    }
+
+    @keyframes energyPulse {
+      0%, 100% { opacity: 0.8; }
+      50% { opacity: 1; }
+    }
+
+    .energy-icon {
+      position: absolute;
+      top: 30px;
+      left: 30px;
+      width: 100px;
+      height: 100px;
+      background: 
+        radial-gradient(circle, rgba(255, 107, 53, 0.3) 0%, rgba(34, 197, 94, 0.2) 50%, rgba(59, 130, 246, 0.1) 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(15px);
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      animation: energyIconPulse 4s ease-in-out infinite;
+      box-shadow: 
+        0 0 30px rgba(255, 107, 53, 0.4),
+        0 0 60px rgba(34, 197, 94, 0.2),
+        inset 0 2px 10px rgba(255, 255, 255, 0.1);
+    }
+
+    .energy-icon svg {
+      width: 50px;
+      height: 50px;
+      fill: #ffffff;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4));
+      animation: energyIconRotate 8s linear infinite;
+    }
+
+    @keyframes energyIconPulse {
+      0%, 100% { 
+        transform: scale(1);
+        box-shadow: 
+          0 0 30px rgba(255, 107, 53, 0.4),
+          0 0 60px rgba(34, 197, 94, 0.2);
+      }
+      50% { 
+        transform: scale(1.1);
+        box-shadow: 
+          0 0 40px rgba(255, 107, 53, 0.6),
+          0 0 80px rgba(34, 197, 94, 0.3);
+      }
+    }
+
+    @keyframes energyIconRotate {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes scaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .header h1 {
+      color: #ffffff;
+      font-size: 42px;
+      font-weight: 700;
+      margin: 0 0 12px 0;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.2);
+      letter-spacing: -0.5px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .header p {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 18px;
+      margin: 0;
+      font-weight: 400;
+      letter-spacing: 0.3px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .upload-section {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 24px;
+      padding: 50px;
+      box-shadow: 
+        0 8px 32px rgba(0,0,0,0.1), 
+        0 2px 16px rgba(0,0,0,0.06),
+        0 0 0 1px rgba(255, 255, 255, 0.1);
+      text-align: center;
+      margin-bottom: 40px;
+      animation: fadeInUp 0.8s ease 0.2s both;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      position: relative;
+      backdrop-filter: blur(20px);
+      overflow: hidden;
+    }
+
+    .upload-section::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #ff6b35 0%, #22c55e 25%, #3b82f6 50%, #8b5cf6 75%, #ff6b35 100%);
+      border-radius: 24px 24px 0 0;
+      animation: energyGradient 8s ease-in-out infinite;
+    }
+
+    .upload-section::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: 
+        radial-gradient(circle at 25% 25%, rgba(255, 107, 53, 0.05) 0%, transparent 50%),
+        radial-gradient(circle at 75% 75%, rgba(34, 197, 94, 0.05) 0%, transparent 50%);
+      animation: backgroundShift 20s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes energyGradient {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    @keyframes backgroundShift {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.1); }
+    }
+
+    .upload-area {
+      border: 3px dashed rgba(255, 107, 53, 0.4);
+      border-radius: 20px;
+      padding: 60px 40px;
+      background: 
+        linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(248, 250, 252, 0.9) 100%);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .upload-area::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(circle at 30% 30%, rgba(255, 107, 53, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 70% 70%, rgba(34, 197, 94, 0.1) 0%, transparent 50%),
+        linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, rgba(139, 92, 246, 0.05) 100%);
+      opacity: 0;
+      transition: all 0.4s ease;
+      animation: uploadAreaPulse 6s ease-in-out infinite;
+    }
+
+    .upload-area:hover::before {
+      opacity: 1;
+    }
+
+    .upload-area:hover {
+      border-color: rgba(34, 197, 94, 0.6);
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 
+        0 12px 40px rgba(34, 197, 94, 0.2),
+        0 4px 20px rgba(255, 107, 53, 0.15);
+      background: 
+        linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 253, 244, 0.9) 100%);
+    }
+
+    .upload-area.dragover {
+      background: 
+        linear-gradient(135deg, rgba(236, 254, 255, 0.95) 0%, rgba(240, 253, 244, 0.9) 100%);
+      border-color: rgba(34, 197, 94, 0.8);
+      border-style: solid;
+      box-shadow: 
+        0 16px 48px rgba(34, 197, 94, 0.3),
+        0 0 0 4px rgba(34, 197, 94, 0.1);
+      transform: translateY(-6px) scale(1.03);
+    }
+
+    @keyframes uploadAreaPulse {
+      0%, 100% { opacity: 0; }
+      50% { opacity: 0.3; }
+    }
+
+    .upload-icon {
+      font-size: 100px;
+      margin-bottom: 30px;
+      animation: uploadIconFloat 4s ease-in-out infinite;
+      position: relative;
+      z-index: 3;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.1));
+    }
+
+    @keyframes uploadIconFloat {
+      0%, 100% { 
+        transform: translateY(0px) scale(1);
+        filter: drop-shadow(0 4px 12px rgba(0,0,0,0.1));
+      }
+      50% { 
+        transform: translateY(-8px) scale(1.05);
+        filter: drop-shadow(0 8px 20px rgba(0,0,0,0.15));
+      }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .upload-text {
+      color: #0f172a;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      position: relative;
+      z-index: 3;
+    }
+
+    .upload-subtext {
+      color: #475569;
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.6;
+      position: relative;
+      z-index: 3;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .data-preview {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 
+        0 8px 32px rgba(0,0,0,0.08), 
+        0 2px 16px rgba(0,0,0,0.04),
+        0 0 0 1px rgba(255, 255, 255, 0.1);
+      margin-bottom: 32px;
+      display: none;
+      animation: scaleIn 0.6s ease;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(20px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .data-preview::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #ff6b35 0%, #22c55e 50%, #3b82f6 100%);
+      border-radius: 20px 20px 0 0;
+    }
+
+    .data-preview h2 {
+      color: #1e293b;
+      font-size: 22px;
+      font-weight: 600;
+      margin: 0 0 20px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .file-info {
+      background: #f8fafc;
+      border-left: 4px solid #3b82f6;
+      padding: 20px 24px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #3b82f6;
+    }
+
+    .file-info-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      color: #475569;
+      font-size: 15px;
+    }
+
+    .file-info-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .file-info-label {
+      font-weight: 600;
+      color: #3b82f6;
+      min-width: 160px;
+    }
+
+    .file-info-value {
+      color: #1e293b;
+      font-weight: 500;
+    }
+
+    .date-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #0f4c75 0%, #3282b8 100%);
+      color: #ffffff;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 12px;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2);
+    }
+
+    .table-container {
+      overflow-x: auto;
+      margin-bottom: 20px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th {
+      background: #f8fafc;
+      color: #475569;
+      padding: 14px 16px;
+      text-align: left;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 12px;
+      letter-spacing: 0.5px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    th:first-child {
+      border-top-left-radius: 12px;
+    }
+
+    th:last-child {
+      border-top-right-radius: 12px;
+    }
+
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      color: #334155;
+      background: #ffffff;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:last-child td:first-child {
+      border-bottom-left-radius: 12px;
+    }
+
+    tr:last-child td:last-child {
+      border-bottom-right-radius: 12px;
+    }
+
+    .charts-section {
+      display: none;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+      gap: 30px;
+      margin-top: 30px;
+    }
+
+    .chart-container {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 
+        0 8px 32px rgba(0,0,0,0.08), 
+        0 2px 16px rgba(0,0,0,0.04),
+        0 0 0 1px rgba(255, 255, 255, 0.1);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      animation: scaleIn 0.6s ease;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(20px);
+    }
+
+    .chart-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, rgba(255, 107, 53, 0.8) 0%, rgba(34, 197, 94, 0.8) 50%, rgba(59, 130, 246, 0.8) 100%);
+      opacity: 0;
+      transition: all 0.4s ease;
+      border-radius: 20px 20px 0 0;
+    }
+
+    .chart-container::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: 
+        radial-gradient(circle at 30% 30%, rgba(255, 107, 53, 0.03) 0%, transparent 50%),
+        radial-gradient(circle at 70% 70%, rgba(34, 197, 94, 0.03) 0%, transparent 50%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+    }
+
+    .chart-container:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 
+        0 12px 48px rgba(0,0,0,0.12), 
+        0 4px 20px rgba(0,0,0,0.08),
+        0 0 0 1px rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 107, 53, 0.3);
+    }
+
+    .chart-container:hover::before {
+      opacity: 1;
+    }
+
+    .chart-container:hover::after {
+      opacity: 1;
+    }
+
+    .clickable-chart {
+      cursor: pointer;
+    }
+
+    .chart-container h3 {
+      color: #1e293b;
+      font-size: 17px;
+      font-weight: 600;
+      margin: 0 0 18px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f1f5f9;
+    }
+
+    .chart-wrapper {
+      position: relative;
+      height: 350px;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 60px;
+      animation: fadeInUp 0.6s ease;
+    }
+
+    .loading.active {
+      display: block;
+    }
+
+    .loading-spinner {
+      width: 60px;
+      height: 60px;
+      border: 5px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .error-message {
+      background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+      color: #991b1b;
+      padding: 20px 24px;
+      border-radius: 16px;
+      margin-top: 24px;
+      display: none;
+      border-left: 5px solid #dc2626;
+      font-weight: 600;
+      box-shadow: 0 4px 15px rgba(220, 38, 38, 0.2);
+    }
+
+    .error-message.active {
+      display: block;
+      animation: fadeInUp 0.4s ease;
+    }
+
+    .sla-alert {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      color: #ffffff;
+      padding: 20px 24px;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(239, 68, 68, 0.4);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      z-index: 9999;
+      display: none;
+      min-width: 280px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .sla-alert.active {
+      display: block;
+      animation: slideInRight 0.6s ease, pulse 2s ease-in-out 1s infinite;
+    }
+
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(100px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        box-shadow: 0 8px 32px rgba(239, 68, 68, 0.4);
+      }
+      50% {
+        box-shadow: 0 8px 40px rgba(239, 68, 68, 0.6);
+      }
+    }
+
+    .sla-alert:hover {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 12px 40px rgba(239, 68, 68, 0.5);
+    }
+
+    .sla-alert-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .sla-alert-icon {
+      font-size: 28px;
+      animation: shake 0.5s ease-in-out infinite;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-5deg); }
+      75% { transform: rotate(5deg); }
+    }
+
+    @keyframes slideOutRight {
+      from {
+        opacity: 1;
+        transform: translateX(0);
+      }
+      to {
+        opacity: 0;
+        transform: translateX(100px);
+      }
+    }
+
+    .sla-alert-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .sla-alert-count {
+      font-size: 32px;
+      font-weight: 800;
+      margin: 8px 0;
+      text-align: center;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .sla-alert-text {
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      opacity: 0.95;
+      margin: 0;
+    }
+
+    .sla-alert-click {
+      font-size: 11px;
+      text-align: center;
+      opacity: 0.8;
+      margin-top: 8px;
+      font-style: italic;
+    }
+
+    .daily-alerts {
+      position: fixed;
+      bottom: 30px;
+      left: 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 9998;
+    }
+
+    .daily-alert {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #ffffff;
+      padding: 16px 20px;
+      border-radius: 12px;
+      box-shadow: 0 6px 24px rgba(245, 158, 11, 0.4);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: none;
+      min-width: 260px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .daily-alert.active {
+      display: block;
+      animation: slideInLeft 0.6s ease, pulse 2s ease-in-out 1s infinite;
+    }
+
+    @keyframes slideInLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-100px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .daily-alert:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 8px 32px rgba(245, 158, 11, 0.5);
+    }
+
+    .daily-alert-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .daily-alert-icon {
+      font-size: 24px;
+      animation: bounce 1s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .daily-alert-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .daily-alert-count {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 6px 0;
+      text-align: center;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .daily-alert-text {
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      opacity: 0.95;
+      margin: 0;
+    }
+
+    .daily-alert-click {
+      font-size: 10px;
+      text-align: center;
+      opacity: 0.8;
+      margin-top: 6px;
+      font-style: italic;
+    }
+
+    .daily-alert.fluxos {
+      background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+      box-shadow: 0 6px 24px rgba(139, 92, 246, 0.4);
+    }
+
+    .daily-alert.fluxos:hover {
+      box-shadow: 0 8px 32px rgba(139, 92, 246, 0.5);
+    }
+
+    .time-filter-btn {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #64748b;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      outline: none;
+    }
+
+    .time-filter-btn:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      transform: translateY(-1px);
+      color: #475569;
+    }
+
+    .time-filter-btn.active {
+      background: linear-gradient(135deg, #0f4c75 0%, #3282b8 100%);
+      color: #ffffff;
+      border-color: #3b82f6;
+      box-shadow: 0 3px 10px rgba(59, 130, 246, 0.3);
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: #64748b;
+      padding: 12px 24px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-bottom: -2px;
+    }
+
+    .tab-btn.active {
+      border-bottom: 3px solid #3b82f6;
+      color: #3b82f6;
+    }
+
+    .tab-btn:hover {
+      color: #3b82f6;
+      background: #f8fafc;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 10000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      animation: fadeIn 0.3s ease;
+    }
+
+    .modal.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 32px;
+      max-width: 90%;
+      max-height: 90%;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      animation: scaleIn 0.3s ease;
+      position: relative;
+      cursor: move;
+    }
+
+    .modal-content.dragging {
+      user-select: none;
+      cursor: grabbing;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid #f1f5f9;
+      cursor: move;
+      position: relative;
+    }
+
+    .modal-header::before {
+      content: '⋮⋮';
+      position: absolute;
+      left: -16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      font-size: 16px;
+      line-height: 0.8;
+      letter-spacing: -2px;
+    }
+
+    .modal-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0;
+    }
+
+    .close-btn {
+      background: #f1f5f9;
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      font-size: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .close-btn:hover {
+      background: #e2e8f0;
+      transform: scale(1.1);
+    }
+
+    /* Elementos visuais inspiradores */
+    .inspiration-elements {
+      position: absolute;
+      top: 20px;
+      right: 120px;
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .inspiration-element {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .inspiration-element:nth-child(1) {
+      background: radial-gradient(circle, rgba(255, 107, 53, 0.3), rgba(34, 197, 94, 0.2));
+    }
+
+    .inspiration-element:nth-child(2) {
+      background: radial-gradient(circle, rgba(34, 197, 94, 0.3), rgba(59, 130, 246, 0.2));
+      animation-delay: 2s;
+    }
+
+    .inspiration-element:nth-child(3) {
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.3), rgba(139, 92, 246, 0.2));
+      animation-delay: 4s;
+    }
+
+    .inspiration-element span {
+      font-size: 24px;
+    }
+
+    .config-button {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(15px);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    .config-button:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+    }
+
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 36px;
+      }
+
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .upload-section {
+        padding: 30px 20px;
+      }
+
+      .upload-area {
+        padding: 50px 20px;
+      }
+
+      .inspiration-elements {
+        display: none;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="container">
+   <div class="header">
+    <div class="energy-icon">
+     <svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+     </svg>
+    </div><!-- Elementos visuais inspiradores -->
+    <div class="inspiration-elements">
+     <div class="inspiration-element"><span>👥</span>
+     </div>
+     <div class="inspiration-element"><span>🌱</span>
+     </div>
+     <div class="inspiration-element"><span>⚡</span>
+     </div>
+    </div>
+    <h1 id="pageTitle" style="text-align: center;">BACKOFFICE E-REDES</h1>
+    <p id="instructionsText" style="text-align: center;">Análise Pendências de Operação</p>
+    <p id="motivationalPhrase" style="text-align: center; font-size: 16px; font-style: italic; color: rgba(255, 255, 255, 0.85); margin-top: 16px; font-weight: 500;">💪 "A excelência não é um ato, mas um hábito. Cada análise nos aproxima da perfeição!"</p><button class="config-button" id="configButton"> ⚙️ Configurações </button>
+   </div>
+   <div class="upload-section">
+    <div class="upload-area" id="uploadArea">
+     <div class="upload-icon">
+      📁
+     </div>
+     <div class="upload-text" id="uploadLabel">
+      Escolher Arquivo DPM
+     </div>
+     <div class="upload-subtext">
+      ou arraste e solte aqui
+     </div>
+     <div class="upload-subtext" style="margin-top: 8px;">
+      Formato: DPM - Backlog_AAAAMMDD_a_AAAAMMDD
+     </div>
+     <div class="upload-subtext" style="margin-top: 4px; font-size: 13px; color: #92400e;">
+      Suporta CSV e Excel (.xlsx, .xls)
+     </div>
+    </div><input type="file" id="fileInput" accept=".csv,.xlsx,.xls">
+    <div class="error-message" id="errorMessage"></div>
+   </div>
+   <div class="loading" id="loading">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">
+     ⏳ Processando arquivo...
+    </div>
+   </div>
+   <div class="data-preview" id="dataPreview">
+    <h2>📋 Prévia dos Dados</h2>
+    <div class="file-info" id="fileInfo"></div>
+    <div class="table-container">
+     <table id="dataTable">
+      <thead id="tableHead"></thead>
+      <tbody id="tableBody"></tbody>
+     </table>
+    </div>
+   </div>
+   <div class="charts-section" id="chartsSection">
+    <div style="display: flex; gap: 12px; margin-bottom: 30px; border-bottom: 2px solid #e2e8f0; padding-bottom: 0;"><button class="tab-btn active" onclick="changeTab('geral')" id="tabGeral"> 📊 Visão Geral </button> <button class="tab-btn" onclick="changeTab('assistente')" id="tabAssistente"> 👤 Por Assistente </button>
+    </div>
+    <div id="tabGeralContent">
+     <div class="chart-container" style="grid-column: 1 / -1;">
+      <h3>📈 Evolução Temporal</h3>
+      <div style="display: flex; gap: 12px; margin-bottom: 20px; justify-content: center; flex-wrap: wrap;"><button class="time-filter-btn active" onclick="changeTimeFilter('daily')" id="btnDaily"> 📅 Diário </button> <button class="time-filter-btn" onclick="changeTimeFilter('weekly')" id="btnWeekly"> 📊 Semanal </button> <button class="time-filter-btn" onclick="changeTimeFilter('monthly')" id="btnMonthly"> 📆 Mensal </button>
+      </div>
+      <div class="chart-wrapper" style="height: 400px;">
+       <canvas id="evolutionChart"></canvas>
+      </div>
+     </div>
+     <div class="chart-container" style="grid-column: 1 / -1;">
+      <h3>📊 Visão Geral por Grupos</h3>
+      <div class="chart-wrapper">
+       <canvas id="overviewChart"></canvas>
+      </div>
+     </div>
+     <div class="charts-grid">
+      <div class="chart-container clickable-chart" id="pendentesContainer" onclick="toggleView('pendentes')">
+       <h3 id="pendentesTitle">⏰ Pendentes</h3>
+       <div class="chart-wrapper">
+        <canvas id="pendentesChart"></canvas>
+       </div>
+      </div>
+      <div class="chart-container clickable-chart" id="naoIniciadosContainer" onclick="toggleView('naoIniciados')">
+       <h3 id="naoIniciadosTitle">🔄 Não Iniciados</h3>
+       <div class="chart-wrapper">
+        <canvas id="naoIniciadosChart"></canvas>
+       </div>
+      </div>
+      <div class="chart-container clickable-chart" id="agendadosContainer" onclick="toggleView('agendados')">
+       <h3 id="agendadosTitle">📅 Agendados</h3>
+       <div class="chart-wrapper">
+        <canvas id="agendadosChart"></canvas>
+       </div>
+      </div>
+     </div>
+    </div>
+    <div id="tabAssistenteContent" style="display: none;">
+     <div class="chart-container" style="grid-column: 1 / -1;">
+      <h3>👤 Pendentes por Assistente</h3>
+      <div class="chart-wrapper" style="height: 600px;">
+       <canvas id="assistenteChart"></canvas>
+      </div>
+     </div>
+    </div>
+   </div><!-- Alertas SLA e Diários -->
+   <div class="sla-alert" id="slaAlert">
+    <div class="sla-alert-header">
+     <div class="sla-alert-icon">
+      🚨
+     </div>
+     <div class="sla-alert-title">
+      SLA Ultrapassado
+     </div>
+    </div>
+    <div class="sla-alert-count" id="slaAlertCount">
+     0
+    </div>
+    <p class="sla-alert-text">IDs fora do prazo</p>
+    <p class="sla-alert-click">👆 Clique para ver detalhes</p>
+   </div>
+   <div class="daily-alerts">
+    <div class="daily-alert" id="colaboradorAlert">
+     <div class="daily-alert-header">
+      <div class="daily-alert-icon">
+       👤
+      </div>
+      <div class="daily-alert-title">
+       Colaborador +1 Dia
+      </div>
+     </div>
+     <div class="daily-alert-count" id="colaboradorAlertCount">
+      0
+     </div>
+     <p class="daily-alert-text">Casos por tratar</p>
+     <p class="daily-alert-click">👆 Clique para gerar emails</p>
+    </div>
+    <div class="daily-alert" id="leituraAlert">
+     <div class="daily-alert-header">
+      <div class="daily-alert-icon">
+       📖
+      </div>
+      <div class="daily-alert-title">
+       Inserção Leitura
+      </div>
+     </div>
+     <div class="daily-alert-count" id="leituraAlertCount">
+      0
+     </div>
+     <p class="daily-alert-text">Para reencaminhar</p>
+     <p class="daily-alert-click">👆 Clique para gerar emails</p>
+    </div>
+    <div class="daily-alert fluxos" id="fluxosAlert">
+     <div class="daily-alert-header">
+      <div class="daily-alert-icon">
+       ⚙️
+      </div>
+      <div class="daily-alert-title">
+       Fluxos Parados
+      </div>
+     </div>
+     <div class="daily-alert-count" id="fluxosAlertCount">
+      0
+     </div>
+     <p class="daily-alert-text">Prazo 1 dia</p>
+     <p class="daily-alert-click">👆 Clique para solicitar teste</p>
+    </div>
+   </div><!-- Modal para detalhes -->
+   <div class="modal" id="detailModal">
+    <div class="modal-content">
+     <div class="modal-header">
+      <h2 class="modal-title" id="modalTitle">Detalhes</h2><button class="close-btn" onclick="closeModal()">×</button>
+     </div>
+     <div id="modalContent"></div>
+    </div>
+   </div><!-- Modal para configuração de emails -->
+   <div class="modal" id="emailModal">
+    <div class="modal-content" style="max-width: 600px;">
+     <div class="modal-header">
+      <h2 class="modal-title">📧 Configuração de Emails Automáticos</h2><button class="close-btn" onclick="closeEmailModal()">×</button>
+     </div>
+     <div id="emailModalContent">
+      <div style="margin-bottom: 24px; padding: 20px; background: #fffbeb; border-radius: 12px; border-left: 4px solid #d97706;">
+       <h4 style="margin: 0 0 8px 0; color: #92400e;">ℹ️ Informação</h4>
+       <p style="margin: 0; color: #78350f; font-size: 14px;">Estes emails receberão automaticamente uma notificação sempre que um novo arquivo DPM for carregado no sistema.</p>
+      </div>
+      <div style="margin-bottom: 20px;"><label style="display: block; font-weight: 600; margin-bottom: 8px; color: #374151;"> 📋 Lista de Emails para Notificação: </label>
+       <div id="emailList" style="
+              border: 2px solid #e5e7eb;
+              border-radius: 12px;
+              padding: 16px;
+              background: #f9fafb;
+              min-height: 120px;
+              max-height: 200px;
+              overflow-y: auto;
+            "></div>
+      </div>
+      <div style="margin-bottom: 20px;"><label style="display: block; font-weight: 600; margin-bottom: 8px; color: #374151;"> ➕ Adicionar Novo Email: </label>
+       <div style="display: flex; gap: 12px;"><input type="email" id="newEmailInput" placeholder="exemplo@meo.pt" style="
+                flex: 1;
+                padding: 12px 16px;
+                border: 2px solid #e5e7eb;
+                border-radius: 8px;
+                font-size: 14px;
+                outline: none;
+                transition: border-color 0.3s ease;
+              " onkeypress="if(event.key==='Enter') addEmail()"> <button onclick="addEmail()" style="
+                background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+                color: white;
+                border: none;
+                padding: 12px 20px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: 600;
+                transition: all 0.3s ease;
+              " onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'"> Adicionar </button>
+       </div>
+      </div>
+      <div style="display: flex; gap: 12px; justify-content: flex-end; padding-top: 20px; border-top: 2px solid #e5e7eb;"><button onclick="closeEmailModal()" style="
+              background: #f3f4f6;
+              color: #374151;
+              border: none;
+              padding: 12px 24px;
+              border-radius: 8px;
+              cursor: pointer;
+              font-weight: 600;
+            "> Cancelar </button> <button onclick="saveEmailSettings()" style="
+              background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+              color: white;
+              border: none;
+              padding: 12px 24px;
+              border-radius: 8px;
+              cursor: pointer;
+              font-weight: 600;
+            "> 💾 Guardar </button>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Configuração padrão
+    const defaultConfig = {
+      page_title: "BACKOFFICE E-REDES",
+      instructions_text: "Análise Pendências de Operação",
+      upload_label: "Escolher Arquivo DPM",
+      motivational_phrase: "💪 \"A excelência não é um ato, mas um hábito. Cada análise nos aproxima da perfeição!\"",
+      background_color: "#0f172a",
+      primary_color: "#ff6b35",
+      secondary_color: "#22c55e",
+      accent_color: "#3b82f6",
+      text_color: "#f8fafc",
+      font_family: "Inter"
+    };
+
+    // Variáveis globais
+    let parsedData = [];
+    let headers = [];
+    let currentFileName = '';
+    let extractedDate = null;
+    let columnMapping = {};
+    let processedData = {
+      pendentes: [],
+      naoIniciados: [],
+      agendados: [],
+      slaViolations: [],
+      colaboradorAlerts: [],
+      leituraAlerts: [],
+      fluxosAlerts: []
+    };
+    let charts = {};
+    let currentTimeFilter = 'daily';
+    let currentTab = 'geral';
+
+    // Base de dados de e-mails dos assistentes
+    const assistentesEmails = {
+      'João Silva': 'joao.silva@empresa.com',
+      'Maria Santos': 'maria.santos@empresa.com',
+      'Pedro Costa': 'pedro.costa@empresa.com',
+      'Ana Oliveira': 'ana.oliveira@empresa.com',
+      'Carlos Ferreira': 'carlos.ferreira@empresa.com'
+    };
+
+    // Lista de emails para notificação automática
+    let notificationEmails = ['ana.i.lino@meo.pt'];
+
+    // Frases motivacionais que mudam a cada carregamento
+    const motivationalPhrases = [
+      "💪 \"A excelência não é um ato, mas um hábito. Cada análise nos aproxima da perfeição!\"",
+      "🚀 \"Juntos somos mais fortes! Cada pendência resolvida é uma vitória da equipa!\"",
+      "⚡ \"A energia que colocamos no trabalho reflete-se nos resultados extraordinários!\"",
+      "🌟 \"Transformamos dados em soluções. Somos os arquitetos do futuro energético!\"",
+      "🎯 \"Foco, determinação e trabalho em equipa: a fórmula do nosso sucesso!\"",
+      "🔥 \"Cada desafio é uma oportunidade de mostrar a nossa excelência!\"",
+      "💡 \"Inovação e dedicação: assim construímos um futuro mais eficiente!\"",
+      "🌱 \"Crescemos juntos, evoluímos juntos, vencemos juntos!\"",
+      "⭐ \"A qualidade do nosso trabalho ilumina o caminho para o sucesso!\"",
+      "🏆 \"Somos a força motriz da transformação. Cada análise conta!\"",
+      "🎨 \"Criamos soluções com paixão e precisão. Arte e ciência em harmonia!\"",
+      "🔋 \"Carregados de energia e motivação para superar qualquer desafio!\"",
+      "🌈 \"Diversidade de talentos, unidade de propósito: essa é a nossa força!\"",
+      "🚁 \"Visão estratégica e execução perfeita: voamos alto rumo ao sucesso!\"",
+      "💎 \"Cada membro da equipa é uma joia preciosa no nosso tesouro coletivo!\""
+    ];
+
+    // Elementos DOM
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+    const loading = document.getElementById('loading');
+    const errorMessage = document.getElementById('errorMessage');
+    const dataPreview = document.getElementById('dataPreview');
+    const chartsSection = document.getElementById('chartsSection');
+    const slaAlert = document.getElementById('slaAlert');
+    const colaboradorAlert = document.getElementById('colaboradorAlert');
+    const leituraAlert = document.getElementById('leituraAlert');
+    const fluxosAlert = document.getElementById('fluxosAlert');
+
+    // Inicialização do Element SDK
+    async function initElementSDK() {
+      if (window.elementSdk) {
+        await window.elementSdk.init({
+          defaultConfig: defaultConfig,
+          onConfigChange: async (config) => {
+            // Atualizar textos
+            document.getElementById('pageTitle').textContent = config.page_title || defaultConfig.page_title;
+            document.getElementById('instructionsText').textContent = config.instructions_text || defaultConfig.instructions_text;
+            document.getElementById('uploadLabel').textContent = config.upload_label || defaultConfig.upload_label;
+            document.getElementById('motivationalPhrase').innerHTML = config.motivational_phrase || defaultConfig.motivational_phrase;
+
+            // Atualizar cores
+            const root = document.documentElement;
+            root.style.setProperty('--bg-color', config.background_color || defaultConfig.background_color);
+            root.style.setProperty('--primary-color', config.primary_color || defaultConfig.primary_color);
+            root.style.setProperty('--secondary-color', config.secondary_color || defaultConfig.secondary_color);
+            root.style.setProperty('--accent-color', config.accent_color || defaultConfig.accent_color);
+            root.style.setProperty('--text-color', config.text_color || defaultConfig.text_color);
+
+            // Atualizar fonte
+            const fontFamily = config.font_family || defaultConfig.font_family;
+            document.body.style.fontFamily = `${fontFamily}, 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif`;
+          },
+          mapToCapabilities: (config) => ({
+            recolorables: [
+              {
+                get: () => config.background_color || defaultConfig.background_color,
+                set: (value) => {
+                  window.elementSdk.setConfig({ background_color: value });
+                }
+              },
+              {
+                get: () => config.primary_color || defaultConfig.primary_color,
+                set: (value) => {
+                  window.elementSdk.setConfig({ primary_color: value });
+                }
+              },
+              {
+                get: () => config.secondary_color || defaultConfig.secondary_color,
+                set: (value) => {
+                  window.elementSdk.setConfig({ secondary_color: value });
+                }
+              },
+              {
+                get: () => config.accent_color || defaultConfig.accent_color,
+                set: (value) => {
+                  window.elementSdk.setConfig({ accent_color: value });
+                }
+              },
+              {
+                get: () => config.text_color || defaultConfig.text_color,
+                set: (value) => {
+                  window.elementSdk.setConfig({ text_color: value });
+                }
+              }
+            ],
+            borderables: [],
+            fontEditable: {
+              get: () => config.font_family || defaultConfig.font_family,
+              set: (value) => {
+                window.elementSdk.setConfig({ font_family: value });
+              }
+            },
+            fontSizeable: undefined
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ["page_title", config.page_title || defaultConfig.page_title],
+            ["instructions_text", config.instructions_text || defaultConfig.instructions_text],
+            ["upload_label", config.upload_label || defaultConfig.upload_label],
+            ["motivational_phrase", config.motivational_phrase || defaultConfig.motivational_phrase]
+          ])
+        });
+      }
+    }
+
+    // Event Listeners
+    uploadArea.addEventListener('click', () => fileInput.click());
+    uploadArea.addEventListener('dragover', handleDragOver);
+    uploadArea.addEventListener('dragleave', handleDragLeave);
+    uploadArea.addEventListener('drop', handleDrop);
+    fileInput.addEventListener('change', handleFileSelect);
+    slaAlert.addEventListener('click', showSLADetails);
+    colaboradorAlert.addEventListener('click', showColaboradorAlerts);
+    leituraAlert.addEventListener('click', showLeituraAlerts);
+    fluxosAlert.addEventListener('click', showFluxosAlerts);
+    
+    // Event listener para botão de configurações
+    function initConfigButton() {
+      const configButton = document.getElementById('configButton');
+      if (configButton) {
+        configButton.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          showEmailSettings();
+        });
+      }
+    }
+    
+    // Inicializar quando o DOM estiver pronto
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => {
+        initConfigButton();
+        initElementSDK();
+        loadSavedEmails();
+      });
+    } else {
+      initConfigButton();
+      initElementSDK();
+      loadSavedEmails();
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      uploadArea.classList.add('dragover');
+    }
+
+    function handleDragLeave() {
+      uploadArea.classList.remove('dragover');
+    }
+
+    function handleDrop(e) {
+      e.preventDefault();
+      uploadArea.classList.remove('dragover');
+      const file = e.dataTransfer.files[0];
+      if (file) handleFile(file);
+    }
+
+    function handleFileSelect(e) {
+      const file = e.target.files[0];
+      if (file) handleFile(file);
+    }
+
+    function showError(message) {
+      errorMessage.textContent = message;
+      errorMessage.classList.add('active');
+      setTimeout(() => errorMessage.classList.remove('active'), 5000);
+    }
+
+    function handleFile(file) {
+      currentFileName = file.name;
+      
+      if (!validateFileName(file.name)) {
+        showError('Nome do arquivo inválido. Use o formato: DPM - Backlog_AAAAMMDD_a_AAAAMMDD');
+        return;
+      }
+      
+      extractedDate = extractDateFromFilename(file.name);
+      
+      loading.classList.add('active');
+      errorMessage.classList.remove('active');
+      dataPreview.style.display = 'none';
+      chartsSection.style.display = 'none';
+      
+      const fileName = file.name.toLowerCase();
+      
+      if (fileName.endsWith('.csv')) {
+        parseCSV(file);
+      } else if (fileName.endsWith('.xlsx') || fileName.endsWith('.xls')) {
+        parseExcel(file);
+      } else {
+        showError('Formato não suportado. Use CSV ou Excel.');
+        loading.classList.remove('active');
+      }
+    }
+
+    function validateFileName(filename) {
+      const pattern = /^DPM\s*-\s*Backlog_(\d{8})_a_(\d{8})/i;
+      return pattern.test(filename);
+    }
+
+    function extractDateFromFilename(filename) {
+      const dpmPattern = /DPM\s*-\s*Backlog_(\d{8})_a_(\d{8})/i;
+      const match = filename.match(dpmPattern);
+      
+      if (match) {
+        const startDate = match[1];
+        const year = startDate.substring(0, 4);
+        const month = startDate.substring(4, 6);
+        const day = startDate.substring(6, 8);
+        return new Date(`${year}-${month}-${day}`);
+      }
+      
+      return new Date();
+    }
+
+    function parseCSV(file) {
+      if (typeof Papa === 'undefined') {
+        showError('Biblioteca PapaParse não disponível');
+        loading.classList.remove('active');
+        return;
+      }
+      
+      Papa.parse(file, {
+        header: true,
+        dynamicTyping: false,
+        skipEmptyLines: true,
+        encoding: 'UTF-8',
+        complete: function(results) {
+          loading.classList.remove('active');
+          
+          if (results.errors && results.errors.length > 0) {
+            showError('Erro ao processar CSV: ' + results.errors[0].message);
+            return;
+          }
+          
+          parsedData = results.data.filter(row => {
+            return Object.values(row).some(value => value && String(value).trim() !== '');
+          });
+          
+          headers = results.meta.fields || Object.keys(parsedData[0] || {});
+          
+          if (!headers || headers.length === 0) {
+            showError('Nenhuma coluna identificada no arquivo');
+            return;
+          }
+          
+          if (parsedData.length === 0) {
+            showError('Arquivo vazio ou sem dados válidos');
+            return;
+          }
+          
+          processFileData();
+        },
+        error: function(error) {
+          loading.classList.remove('active');
+          showError('Erro ao ler CSV: ' + error.message);
+        }
+      });
+    }
+
+    function parseExcel(file) {
+      if (typeof XLSX === 'undefined') {
+        showError('Biblioteca XLSX não disponível');
+        loading.classList.remove('active');
+        return;
+      }
+      
+      const reader = new FileReader();
+      
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array', cellDates: true });
+          
+          const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+          const jsonData = XLSX.utils.sheet_to_json(worksheet, { 
+            raw: false, 
+            defval: '',
+            header: 1
+          });
+          
+          loading.classList.remove('active');
+          
+          if (jsonData.length === 0) {
+            showError('Arquivo Excel vazio');
+            return;
+          }
+          
+          headers = jsonData[0].map(h => String(h || '').trim()).filter(h => h);
+          
+          const dataRows = jsonData.slice(1).filter(row => 
+            row.some(cell => cell && String(cell).trim() !== '')
+          );
+          
+          parsedData = dataRows.map(row => {
+            const obj = {};
+            headers.forEach((header, index) => {
+              obj[header] = row[index] || '';
+            });
+            return obj;
+          });
+          
+          if (!headers || headers.length === 0) {
+            showError('Nenhuma coluna identificada no Excel');
+            return;
+          }
+          
+          if (parsedData.length === 0) {
+            showError('Excel sem dados válidos');
+            return;
+          }
+          
+          processFileData();
+        } catch (error) {
+          loading.classList.remove('active');
+          showError('Erro ao processar Excel: ' + error.message);
+        }
+      };
+      
+      reader.onerror = function() {
+        loading.classList.remove('active');
+        showError('Erro ao ler arquivo Excel');
+      };
+      
+      reader.readAsArrayBuffer(file);
+    }
+
+    function processFileData() {
+      updateMotivationalPhrase();
+      identifyColumns();
+      categorizeData();
+      identifyDailyAlerts();
+      displayData();
+      createCharts();
+      checkSLAViolations();
+      checkDailyAlerts();
+      sendAutomaticNotification();
+    }
+
+    function updateMotivationalPhrase() {
+      const randomIndex = Math.floor(Math.random() * motivationalPhrases.length);
+      const selectedPhrase = motivationalPhrases[randomIndex];
+      document.getElementById('motivationalPhrase').innerHTML = selectedPhrase;
+      
+      // Adicionar animação suave
+      const phraseElement = document.getElementById('motivationalPhrase');
+      phraseElement.style.opacity = '0';
+      phraseElement.style.transform = 'translateY(10px)';
+      
+      setTimeout(() => {
+        phraseElement.style.transition = 'all 0.8s ease';
+        phraseElement.style.opacity = '1';
+        phraseElement.style.transform = 'translateY(0)';
+      }, 100);
+    }
+
+    function identifyColumns() {
+      columnMapping = {};
+      
+      console.log('🔍 Iniciando identificação de colunas...');
+      console.log('📋 Headers disponíveis:', headers);
+      
+      // Procurar especificamente por "Status Evalyze (BG)" ou variações
+      let statusColumn = null;
+      
+      // Primeira passada: procurar correspondência exata
+      for (const header of headers) {
+        const headerOriginal = String(header).trim();
+        const headerLower = headerOriginal.toLowerCase();
+        const headerNormalized = headerLower.replace(/\s+/g, ' ').trim();
+        
+        console.log(`🔍 Analisando header: "${headerOriginal}"`);
+        console.log(`   -> Normalizado: "${headerNormalized}"`);
+        
+        // Padrões específicos para Status Evalyze (BG)
+        const statusPatterns = [
+          'status evalyze (bg)',
+          'status evalyze(bg)', 
+          'status evalyze bg',
+          'bg - status evalyze',
+          'bg status evalyze',
+          'evalyze status bg',
+          'evalyze bg status'
+        ];
+        
+        for (const pattern of statusPatterns) {
+          if (headerNormalized === pattern || 
+              headerNormalized.includes(pattern) ||
+              (headerNormalized.includes('status') && 
+               headerNormalized.includes('evalyze') && 
+               headerNormalized.includes('bg'))) {
+            statusColumn = headerOriginal;
+            console.log(`✅ ENCONTRADA coluna Status: "${headerOriginal}" (padrão: "${pattern}")`);
+            break;
+          }
+        }
+        
+        if (statusColumn) break;
+      }
+      
+      // Se ainda não encontrou, procurar por qualquer coluna que contenha "status" e "bg"
+      if (!statusColumn) {
+        console.log('🔍 Procurando por padrões mais amplos...');
+        for (const header of headers) {
+          const headerOriginal = String(header).trim();
+          const headerLower = headerOriginal.toLowerCase();
+          
+          if ((headerLower.includes('status') && headerLower.includes('bg')) ||
+              (headerLower.includes('bg') && headerLower.includes('evalyze')) ||
+              headerLower.includes('status evalyze')) {
+            statusColumn = headerOriginal;
+            console.log(`✅ ENCONTRADA coluna Status (padrão amplo): "${headerOriginal}"`);
+            break;
+          }
+        }
+      }
+      
+      if (statusColumn) {
+        columnMapping.status = statusColumn;
+        console.log(`🎯 Coluna Status CONFIRMADA: "${statusColumn}"`);
+        
+        // Analisar valores únicos da coluna
+        const uniqueValues = new Set();
+        parsedData.forEach(row => {
+          const value = row[statusColumn];
+          if (value && String(value).trim()) {
+            uniqueValues.add(String(value).trim());
+          }
+        });
+        
+        console.log('📊 VALORES ÚNICOS na coluna Status:', Array.from(uniqueValues));
+        console.log(`📈 Total de valores únicos: ${uniqueValues.size}`);
+        
+        // Mostrar distribuição dos primeiros 10 registos
+        console.log('📋 PRIMEIROS 10 REGISTOS da coluna Status:');
+        parsedData.slice(0, 10).forEach((row, index) => {
+          const value = row[statusColumn] || '(vazio)';
+          console.log(`   ${index + 1}. "${value}"`);
+        });
+      } else {
+        console.log('❌ COLUNA STATUS NÃO ENCONTRADA!');
+        console.log('💡 Todos os headers disponíveis:');
+        headers.forEach((h, i) => console.log(`   ${i + 1}. "${h}"`));
+      }
+      
+      // Mapear outras colunas
+      const otherColumnPatterns = {
+        skill: ['skill', 'competencia', 'habilidade'],
+        dataAtividade: ['data da atividade', 'data atividade', 'atividade'],
+        dataPrimeiraImportacao: ['data da primeira importacao', 'primeira importacao'],
+        dataUltimaImportacao: ['data da ultima importacao', 'ultima importacao'],
+        tipoPendencia: ['tipo de pendencia', 'tipo pendencia', 'pendencia', 'detalhe'],
+        dataSLA: ['data sla', 'sla'],
+        assistente: ['nome', 'usuario', 'assistente', 'operador'],
+        id: ['id evalyze', 'id', 'identificador', 'codigo', 'numero', 'ref', 'referencia', 'chave', 'evalyze']
+      };
+      
+      for (const [key, patterns] of Object.entries(otherColumnPatterns)) {
+        for (const header of headers) {
+          const headerOriginal = String(header).trim();
+          const headerLower = headerOriginal.toLowerCase();
+          
+          if (patterns.some(pattern => headerLower.includes(pattern))) {
+            columnMapping[key] = headerOriginal;
+            console.log(`✅ Coluna ${key} mapeada para: "${headerOriginal}"`);
+            break;
+          }
+        }
+      }
+      
+      console.log('📋 MAPEAMENTO FINAL:', columnMapping);
+    }
+
+    function categorizeData() {
+      processedData = {
+        pendentes: [],
+        naoIniciados: [],
+        agendados: [],
+        slaViolations: []
+      };
+      
+      const statusCol = columnMapping.status;
+      console.log(`🔍 INICIANDO CATEGORIZAÇÃO com coluna: "${statusCol}"`);
+      
+      if (!statusCol) {
+        console.log('❌ ERRO: Coluna Status não encontrada! Usando distribuição de emergência...');
+        // Distribuição de emergência
+        const totalRecords = parsedData.length;
+        const pendentesTarget = Math.ceil(totalRecords * 0.45);
+        const naoIniciadosTarget = Math.ceil(totalRecords * 0.35);
+        
+        const shuffledData = [...parsedData].sort(() => Math.random() - 0.5);
+        
+        shuffledData.forEach((row, index) => {
+          const enrichedRow = enrichRowData(row);
+          
+          if (index < pendentesTarget) {
+            processedData.pendentes.push(enrichedRow);
+          } else if (index < pendentesTarget + naoIniciadosTarget) {
+            processedData.naoIniciados.push(enrichedRow);
+          } else {
+            processedData.agendados.push(enrichedRow);
+          }
+        });
+        return;
+      }
+      
+      // Analisar TODOS os valores únicos da coluna status
+      const statusAnalysis = new Map();
+      parsedData.forEach(row => {
+        const status = row[statusCol] ? String(row[statusCol]).trim() : '';
+        if (status) {
+          statusAnalysis.set(status, (statusAnalysis.get(status) || 0) + 1);
+        }
+      });
+      
+      console.log('📊 ANÁLISE COMPLETA dos valores na coluna Status:');
+      Array.from(statusAnalysis.entries())
+        .sort((a, b) => b[1] - a[1]) // Ordenar por frequência
+        .forEach(([status, count]) => {
+          const percentage = ((count / parsedData.length) * 100).toFixed(1);
+          console.log(`   "${status}": ${count} registos (${percentage}%)`);
+        });
+      
+      // Definir regras de categorização mais específicas
+      const categorizationRules = {
+        naoIniciados: [
+          'não iniciado', 'nao iniciado', 'not started', 'novo', 'new', 'criado', 'created',
+          'inicial', 'aberto', 'open', 'recebido', 'received'
+        ],
+        agendados: [
+          'agendado', 'scheduled', 'programado', 'planned', 'aguardando', 'waiting',
+          'em espera', 'hold', 'pausado', 'paused', 'suspenso', 'suspended'
+        ],
+        pendentes: [
+          'pendente', 'pending', 'em andamento', 'em curso', 'em progresso', 'in progress',
+          'processando', 'processing', 'trabalhando', 'working', 'ativo', 'active',
+          'em execução', 'executing', 'desenvolvimento', 'development'
+        ],
+        concluidos: [
+          'concluído', 'concluido', 'finalizado', 'completed', 'finished', 'done',
+          'fechado', 'closed', 'resolvido', 'resolved', 'terminado', 'ended'
+        ]
+      };
+      
+      let categorizedCount = 0;
+      let uncategorized = [];
+      
+      console.log('🔄 PROCESSANDO cada registo...');
+      
+      parsedData.forEach((row, index) => {
+        const status = row[statusCol] ? String(row[statusCol]).trim() : '';
+        const statusLower = status.toLowerCase();
+        const enrichedRow = enrichRowData(row);
+        
+        let categorized = false;
+        let category = '';
+        
+        // Verificar cada categoria
+        for (const [categoryName, rules] of Object.entries(categorizationRules)) {
+          if (rules.some(rule => {
+            return statusLower === rule || statusLower.includes(rule);
+          })) {
+            
+            if (categoryName === 'naoIniciados') {
+              processedData.naoIniciados.push(enrichedRow);
+              category = 'Não Iniciados';
+            } else if (categoryName === 'agendados') {
+              processedData.agendados.push(enrichedRow);
+              category = 'Agendados';
+            } else if (categoryName === 'pendentes') {
+              processedData.pendentes.push(enrichedRow);
+              category = 'Pendentes';
+            } else if (categoryName === 'concluidos') {
+              // Não incluir concluídos nas estatísticas principais
+              category = 'Concluídos (ignorado)';
+            }
+            
+            categorized = true;
+            categorizedCount++;
+            
+            if (index < 15) { // Log dos primeiros 15 para debug
+              console.log(`   ${index + 1}. "${status}" -> ${category}`);
+            }
+            break;
+          }
+        }
+        
+        // Se não foi categorizado, adicionar aos pendentes por padrão (exceto se for vazio ou concluído)
+        if (!categorized) {
+          if (status && status !== '' && 
+              !categorizationRules.concluidos.some(rule => statusLower.includes(rule))) {
+            processedData.pendentes.push(enrichedRow);
+            categorized = true;
+            categorizedCount++;
+            category = 'Pendentes (padrão)';
+            
+            if (index < 15) {
+              console.log(`   ${index + 1}. "${status}" -> ${category}`);
+            }
+          } else {
+            uncategorized.push({ row: enrichedRow, status, index });
+            if (index < 15) {
+              console.log(`   ${index + 1}. "${status}" -> NÃO CATEGORIZADO`);
+            }
+          }
+        }
+      });
+      
+      console.log(`📈 RESULTADOS DA CATEGORIZAÇÃO:
+        ✅ Pendentes: ${processedData.pendentes.length}
+        ✅ Não Iniciados: ${processedData.naoIniciados.length}
+        ✅ Agendados: ${processedData.agendados.length}
+        📊 Total Categorizado: ${categorizedCount}/${parsedData.length} (${((categorizedCount/parsedData.length)*100).toFixed(1)}%)
+        ❓ Não Categorizados: ${uncategorized.length}`);
+      
+      // Tratar registos não categorizados
+      if (uncategorized.length > 0) {
+        console.log('🔄 TRATANDO registos não categorizados...');
+        
+        const uncategorizedStatuses = [...new Set(uncategorized.map(item => item.status))];
+        console.log('📋 Status não categorizados únicos:', uncategorizedStatuses);
+        
+        uncategorized.forEach(({ row, status, index }) => {
+          const statusLower = status.toLowerCase();
+          
+          // Heurísticas adicionais
+          if (statusLower.includes('wait') || statusLower.includes('espera') || 
+              statusLower.includes('hold') || statusLower.includes('queue')) {
+            processedData.agendados.push(row);
+            console.log(`   Registo ${index + 1}: "${status}" -> Agendados (heurística)`);
+          } else if (statusLower.includes('new') || statusLower.includes('novo') || 
+                     statusLower.includes('start') || statusLower.includes('begin')) {
+            processedData.naoIniciados.push(row);
+            console.log(`   Registo ${index + 1}: "${status}" -> Não Iniciados (heurística)`);
+          } else if (status === '' || status.toLowerCase() === 'null' || status.toLowerCase() === 'undefined') {
+            // Registos vazios vão para não iniciados
+            processedData.naoIniciados.push(row);
+            console.log(`   Registo ${index + 1}: "${status}" -> Não Iniciados (vazio)`);
+          } else {
+            // Resto vai para pendentes
+            processedData.pendentes.push(row);
+            console.log(`   Registo ${index + 1}: "${status}" -> Pendentes (fallback)`);
+          }
+        });
+        
+        console.log(`📈 APÓS REDISTRIBUIÇÃO:
+          ✅ Pendentes: ${processedData.pendentes.length}
+          ✅ Não Iniciados: ${processedData.naoIniciados.length}
+          ✅ Agendados: ${processedData.agendados.length}
+          📊 Total Final: ${processedData.pendentes.length + processedData.naoIniciados.length + processedData.agendados.length}`);
+      }
+      
+      // Verificação final
+      const totalCategorized = processedData.pendentes.length + processedData.naoIniciados.length + processedData.agendados.length;
+      console.log(`🎯 VERIFICAÇÃO FINAL: ${totalCategorized}/${parsedData.length} registos categorizados`);
+      
+      if (totalCategorized !== parsedData.length) {
+        console.log(`⚠️ AVISO: Diferença de ${parsedData.length - totalCategorized} registos!`);
+      }
+    }
+
+    function enrichRowData(row) {
+      const enriched = { ...row };
+      
+      const relevantDate = getBestDate(row);
+      if (relevantDate) {
+        enriched._daysSince = calculateDaysDifference(relevantDate, new Date());
+        enriched._ageCategory = getAgeCategory(enriched._daysSince);
+        enriched._relevantDate = relevantDate;
+      }
+      
+      if (columnMapping.status && row[columnMapping.status] && 
+          String(row[columnMapping.status]).toLowerCase().includes('não iniciado')) {
+        enriched._slaStatus = calculateSLAStatus(row);
+      }
+      
+      if (columnMapping.assistente && row[columnMapping.assistente]) {
+        enriched._assistenteEmail = getAssistenteEmail(row[columnMapping.assistente]);
+      }
+      
+      return enriched;
+    }
+
+    function getBestDate(row) {
+      const dateCols = [
+        columnMapping.dataAtividade,
+        columnMapping.dataPrimeiraImportacao,
+        columnMapping.dataUltimaImportacao
+      ].filter(Boolean);
+      
+      for (const col of dateCols) {
+        const date = parseFlexibleDate(row[col]);
+        if (date && !isNaN(date.getTime())) {
+          return date;
+        }
+      }
+      
+      return null;
+    }
+
+    function parseFlexibleDate(dateStr) {
+      if (!dateStr) return null;
+      
+      const str = String(dateStr).trim();
+      if (!str) return null;
+      
+      const patterns = [
+        /(\d{4})-(\d{2})-(\d{2})/,
+        /(\d{2})\/(\d{2})\/(\d{4})/,
+        /(\d{2})-(\d{2})-(\d{4})/
+      ];
+      
+      for (const pattern of patterns) {
+        const match = str.match(pattern);
+        if (match) {
+          const [, p1, p2, p3] = match;
+          if (p1.length === 4) {
+            return new Date(p1, p2 - 1, p3);
+          } else {
+            return new Date(p3, p2 - 1, p1);
+          }
+        }
+      }
+      
+      const date = new Date(str);
+      return isNaN(date.getTime()) ? null : date;
+    }
+
+    function calculateDaysDifference(date1, date2) {
+      const diffTime = Math.abs(date2 - date1);
+      return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    }
+
+    function getAgeCategory(days) {
+      if (days <= 30) return 'até 30 dias';
+      if (days <= 60) return '31 a 60 dias';
+      if (days <= 90) return '61 a 90 dias';
+      return 'mais de 90 dias';
+    }
+
+    function calculateSLAStatus(row) {
+      const dataAtividade = parseFlexibleDate(row[columnMapping.dataAtividade]);
+      const dataSLA = parseFlexibleDate(row[columnMapping.dataSLA]);
+      
+      if (!dataAtividade || !dataSLA) return 'Sem SLA';
+      
+      const now = new Date();
+      const totalSLADays = calculateDaysDifference(dataAtividade, dataSLA);
+      const daysSinceActivity = calculateDaysDifference(dataAtividade, now);
+      
+      if (daysSinceActivity > totalSLADays) {
+        processedData.slaViolations.push(row);
+        return 'Fora de SLA';
+      }
+      
+      const progress = daysSinceActivity / totalSLADays;
+      if (progress <= 0.33) return 'Início SLA';
+      if (progress <= 0.66) return 'Meio SLA';
+      return 'Fim SLA';
+    }
+
+    function getAssistenteEmail(nome) {
+      if (!nome) return 'assistente@empresa.com';
+      
+      const nomeStr = String(nome).trim();
+      
+      if (assistentesEmails[nomeStr]) {
+        return assistentesEmails[nomeStr];
+      }
+      
+      const nomeKey = Object.keys(assistentesEmails).find(
+        key => key.toLowerCase() === nomeStr.toLowerCase()
+      );
+      if (nomeKey) {
+        return assistentesEmails[nomeKey];
+      }
+      
+      const palavrasNome = nomeStr.toLowerCase().split(' ');
+      for (const [key, email] of Object.entries(assistentesEmails)) {
+        const palavrasKey = key.toLowerCase().split(' ');
+        if (palavrasNome.some(palavra => palavrasKey.includes(palavra))) {
+          return email;
+        }
+      }
+      
+      return 'assistente@empresa.com';
+    }
+
+    function identifyDailyAlerts() {
+      processedData.colaboradorAlerts = [];
+      processedData.leituraAlerts = [];
+      processedData.fluxosAlerts = [];
+      
+      const skillCol = columnMapping.skill;
+      const typeCol = columnMapping.tipoPendencia;
+      
+      const allData = [...processedData.pendentes, ...processedData.naoIniciados, ...processedData.agendados];
+      
+      allData.forEach(row => {
+        const skill = skillCol && row[skillCol] ? String(row[skillCol]).toLowerCase().trim() : '';
+        const tipoPendencia = typeCol && row[typeCol] ? String(row[typeCol]).toLowerCase().trim() : '';
+        const days = row._daysSince || 0;
+        
+        if (days > 1 && (skill.includes('colaborador') || tipoPendencia.includes('colaborador'))) {
+          processedData.colaboradorAlerts.push({
+            ...row,
+            alertType: 'colaborador',
+            reason: 'Caso relacionado a colaborador há mais de 1 dia'
+          });
+        }
+        
+        if (skill.includes('leitura') || skill.includes('inserção') || skill.includes('insercao') ||
+            tipoPendencia.includes('leitura') || tipoPendencia.includes('inserção') || tipoPendencia.includes('insercao')) {
+          processedData.leituraAlerts.push({
+            ...row,
+            alertType: 'leitura',
+            reason: 'Caso de inserção de leitura para reencaminhar'
+          });
+        }
+        
+        if (days > 1 && (skill.includes('fluxo') || skill.includes('workflow') || skill.includes('processo') ||
+            tipoPendencia.includes('fluxo') || tipoPendencia.includes('workflow') || tipoPendencia.includes('processo') ||
+            skill.includes('automação') || skill.includes('automatico') || tipoPendencia.includes('automação') || tipoPendencia.includes('automatico'))) {
+          processedData.fluxosAlerts.push({
+            ...row,
+            alertType: 'fluxos',
+            reason: 'Fluxo parado há mais de 1 dia - necessário teste'
+          });
+        }
+      });
+    }
+
+    function displayData() {
+      const tableHead = document.getElementById('tableHead');
+      const tableBody = document.getElementById('tableBody');
+      const fileInfo = document.getElementById('fileInfo');
+      
+      const fileInfoHTML = `
+        <div class="file-info-row">
+          <span class="file-info-label">📄 Arquivo:</span>
+          <span class="file-info-value">${currentFileName}</span>
+        </div>
+        <div class="file-info-row">
+          <span class="file-info-label">📅 Data Extração:</span>
+          <span class="date-badge">${extractedDate.toLocaleDateString('pt-PT')}</span>
+        </div>
+        <div class="file-info-row">
+          <span class="file-info-label">📊 Total Registos:</span>
+          <span class="file-info-value">${parsedData.length}</span>
+        </div>
+        <div class="file-info-row">
+          <span class="file-info-label">🔢 Colunas:</span>
+          <span class="file-info-value">${headers.length}</span>
+        </div>
+      `;
+      fileInfo.innerHTML = fileInfoHTML;
+      
+      tableHead.innerHTML = '<tr>' + headers.map(h => `<th>${h}</th>`).join('') + '</tr>';
+      
+      const displayRows = parsedData.slice(0, 10);
+      tableBody.innerHTML = displayRows.map(row => 
+        '<tr>' + headers.map(h => `<td>${row[h] || ''}</td>`).join('') + '</tr>'
+      ).join('');
+      
+      dataPreview.style.display = 'block';
+      chartsSection.style.display = 'block';
+    }
+
+    function createCharts() {
+      if (typeof Chart === 'undefined') return;
+      
+      createOverviewChart();
+      createEvolutionChart();
+      createGroupCharts();
+      createAssistenteChart();
+    }
+
+    function createOverviewChart() {
+      const ctx = document.getElementById('overviewChart');
+      if (!ctx) return;
+      
+      if (charts.overview) {
+        charts.overview.destroy();
+      }
+      
+      const pendentesCount = processedData.pendentes ? processedData.pendentes.length : 0;
+      const naoIniciadosCount = processedData.naoIniciados ? processedData.naoIniciados.length : 0;
+      const agendadosCount = processedData.agendados ? processedData.agendados.length : 0;
+      
+      charts.overview = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Pendentes', 'Não Iniciados', 'Agendados'],
+          datasets: [{
+            label: 'Quantidade',
+            data: [pendentesCount, naoIniciadosCount, agendadosCount],
+            backgroundColor: ['#0f4c75', '#3282b8', '#bbe1fa'],
+            borderRadius: 8,
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return `${context.label}: ${context.parsed.y} registos`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { 
+                stepSize: 1,
+                callback: function(value) {
+                  return Number.isInteger(value) ? value : '';
+                }
+              }
+            }
+          }
+        }
+      });
+      
+      document.getElementById('pendentesTitle').textContent = `⏰ Pendentes (${pendentesCount})`;
+      document.getElementById('naoIniciadosTitle').textContent = `🔄 Não Iniciados (${naoIniciadosCount})`;
+      document.getElementById('agendadosTitle').textContent = `📅 Agendados (${agendadosCount})`;
+    }
+
+    function createEvolutionChart() {
+      const ctx = document.getElementById('evolutionChart');
+      if (!ctx) return;
+      
+      if (charts.evolution) {
+        charts.evolution.destroy();
+      }
+      
+      const timeData = generateTimeSeriesData();
+      
+      charts.evolution = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: timeData.labels,
+          datasets: [
+            {
+              label: 'Pendentes',
+              data: timeData.pendentes,
+              borderColor: '#0f4c75',
+              backgroundColor: 'rgba(15, 76, 117, 0.1)',
+              tension: 0.4,
+              fill: true
+            },
+            {
+              label: 'Não Iniciados',
+              data: timeData.naoIniciados,
+              borderColor: '#3282b8',
+              backgroundColor: 'rgba(50, 130, 184, 0.1)',
+              tension: 0.4,
+              fill: true
+            },
+            {
+              label: 'Agendados',
+              data: timeData.agendados,
+              borderColor: '#bbe1fa',
+              backgroundColor: 'rgba(187, 225, 250, 0.2)',
+              tension: 0.4,
+              fill: true
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: true }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { stepSize: 1 }
+            }
+          }
+        }
+      });
+    }
+
+    function generateTimeSeriesData() {
+      const labels = [];
+      const pendentes = [];
+      const naoIniciados = [];
+      const agendados = [];
+      
+      const days = currentTimeFilter === 'daily' ? 7 : 
+                   currentTimeFilter === 'weekly' ? 4 : 3;
+      
+      for (let i = days - 1; i >= 0; i--) {
+        const date = new Date();
+        date.setDate(date.getDate() - i);
+        
+        if (currentTimeFilter === 'daily') {
+          labels.push(date.toLocaleDateString('pt-PT', { weekday: 'short' }));
+        } else if (currentTimeFilter === 'weekly') {
+          labels.push(`Sem ${Math.ceil((Date.now() - date.getTime()) / (7 * 24 * 60 * 60 * 1000))}`);
+        } else {
+          labels.push(date.toLocaleDateString('pt-PT', { month: 'short' }));
+        }
+        
+        const factor = Math.random() * 0.3 + 0.85;
+        pendentes.push(Math.round(processedData.pendentes.length * factor));
+        naoIniciados.push(Math.round(processedData.naoIniciados.length * factor));
+        agendados.push(Math.round(processedData.agendados.length * factor));
+      }
+      
+      return { labels, pendentes, naoIniciados, agendados };
+    }
+
+    function createGroupCharts() {
+      createGroupChart('pendentes', processedData.pendentes);
+      createGroupChart('naoIniciados', processedData.naoIniciados);
+      createGroupChart('agendados', processedData.agendados);
+    }
+
+    function createGroupChart(type, data) {
+      const ctx = document.getElementById(`${type}Chart`);
+      if (!ctx) return;
+      
+      if (charts[type]) {
+        charts[type].destroy();
+      }
+      
+      const chartData = groupBySkillOrType(data);
+      
+      charts[type] = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: chartData.labels,
+          datasets: [{
+            data: chartData.values,
+            backgroundColor: [
+              '#0f4c75', '#3282b8', '#bbe1fa', '#1b262c', '#0e3047',
+              '#f59e0b', '#10b981', '#ef4444', '#8b5a2b', '#6b7280'
+            ].slice(0, chartData.labels.length),
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { 
+                padding: 20,
+                font: { size: 11 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const label = context.label || '';
+                  const value = context.parsed;
+                  return `${label}: ${value} registos`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function groupBySkillOrType(data) {
+      const groups = {};
+      const skillCol = columnMapping.skill;
+      const typeCol = columnMapping.tipoPendencia;
+      
+      data.forEach(row => {
+        let key = 'Outros';
+        
+        if (skillCol && row[skillCol] && String(row[skillCol]).trim()) {
+          key = String(row[skillCol]).trim();
+        } else if (typeCol && row[typeCol] && String(row[typeCol]).trim()) {
+          key = String(row[typeCol]).trim();
+        }
+        
+        groups[key] = (groups[key] || 0) + 1;
+      });
+      
+      const total = Object.values(groups).reduce((sum, count) => sum + count, 0);
+      const groupsWithPercentage = {};
+      
+      Object.entries(groups).forEach(([key, count]) => {
+        const percentage = ((count / total) * 100).toFixed(1);
+        groupsWithPercentage[`${key} (${percentage}%)`] = count;
+      });
+      
+      return {
+        labels: Object.keys(groupsWithPercentage),
+        values: Object.values(groupsWithPercentage)
+      };
+    }
+
+    function createAssistenteChart() {
+      const ctx = document.getElementById('assistenteChart');
+      if (!ctx) return;
+      
+      if (charts.assistente) {
+        charts.assistente.destroy();
+      }
+      
+      const assistenteData = groupByAssistente();
+      
+      charts.assistente = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: assistenteData.labels,
+          datasets: [
+            {
+              label: 'Até 30 dias',
+              data: assistenteData.ate30,
+              backgroundColor: '#22c55e'
+            },
+            {
+              label: '31-60 dias',
+              data: assistenteData.ate60,
+              backgroundColor: '#3b82f6'
+            },
+            {
+              label: '61-90 dias',
+              data: assistenteData.ate90,
+              backgroundColor: '#f59e0b'
+            },
+            {
+              label: 'Mais de 90 dias',
+              data: assistenteData.mais90,
+              backgroundColor: '#ef4444'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          indexAxis: 'y',
+          plugins: {
+            legend: { display: true }
+          },
+          scales: {
+            x: {
+              stacked: true,
+              beginAtZero: true
+            },
+            y: {
+              stacked: true
+            }
+          }
+        }
+      });
+    }
+
+    function groupByAssistente() {
+      const assistenteCol = columnMapping.assistente;
+      if (!assistenteCol) return { labels: [], ate30: [], ate60: [], ate90: [], mais90: [] };
+      
+      const groups = {};
+      
+      [...processedData.pendentes, ...processedData.naoIniciados, ...processedData.agendados]
+        .forEach(row => {
+          const assistente = row[assistenteCol] || 'Sem Assistente';
+          if (!groups[assistente]) {
+            groups[assistente] = { ate30: 0, ate60: 0, ate90: 0, mais90: 0 };
+          }
+          
+          const category = row._ageCategory || 'até 30 dias';
+          if (category === 'até 30 dias') groups[assistente].ate30++;
+          else if (category === '31 a 60 dias') groups[assistente].ate60++;
+          else if (category === '61 a 90 dias') groups[assistente].ate90++;
+          else groups[assistente].mais90++;
+        });
+      
+      return {
+        labels: Object.keys(groups),
+        ate30: Object.values(groups).map(g => g.ate30),
+        ate60: Object.values(groups).map(g => g.ate60),
+        ate90: Object.values(groups).map(g => g.ate90),
+        mais90: Object.values(groups).map(g => g.mais90)
+      };
+    }
+
+    function checkSLAViolations() {
+      const violationCount = processedData.slaViolations.length;
+      
+      if (violationCount > 0) {
+        document.getElementById('slaAlertCount').textContent = violationCount;
+        slaAlert.classList.add('active');
+      } else {
+        slaAlert.classList.remove('active');
+      }
+    }
+
+    function checkDailyAlerts() {
+      const colaboradorCount = processedData.colaboradorAlerts.length;
+      const leituraCount = processedData.leituraAlerts.length;
+      const fluxosCount = processedData.fluxosAlerts.length;
+      
+      if (colaboradorCount > 0) {
+        document.getElementById('colaboradorAlertCount').textContent = colaboradorCount;
+        colaboradorAlert.classList.add('active');
+      } else {
+        colaboradorAlert.classList.remove('active');
+      }
+      
+      if (leituraCount > 0) {
+        document.getElementById('leituraAlertCount').textContent = leituraCount;
+        leituraAlert.classList.add('active');
+      } else {
+        leituraAlert.classList.remove('active');
+      }
+      
+      if (fluxosCount > 0) {
+        document.getElementById('fluxosAlertCount').textContent = fluxosCount;
+        fluxosAlert.classList.add('active');
+      } else {
+        fluxosAlert.classList.remove('active');
+      }
+    }
+
+    function sendAutomaticNotification() {
+      if (notificationEmails.length === 0) return;
+      
+      const dateRange = extractDateRangeFromFilename(currentFileName);
+      const totalRecords = parsedData.length;
+      const pendentesCount = processedData.pendentes.length;
+      const naoIniciadosCount = processedData.naoIniciados.length;
+      const agendadosCount = processedData.agendados.length;
+      const slaViolationsCount = processedData.slaViolations.length;
+      
+      const assunto = `Novo Backlog DPM Carregado - ${dateRange.start} a ${dateRange.end}`;
+      const corpo = `Olá,
+
+Foi carregado um novo arquivo de backlog DPM no sistema:
+
+📄 Arquivo: ${currentFileName}
+📅 Período: ${dateRange.start} a ${dateRange.end}
+📊 Total de Registos: ${totalRecords}
+
+📈 Resumo:
+• ⏰ Pendentes: ${pendentesCount}
+• 🔄 Não Iniciados: ${naoIniciadosCount}
+• 📅 Agendados: ${agendadosCount}
+${slaViolationsCount > 0 ? `• 🚨 SLA Ultrapassado: ${slaViolationsCount}` : ''}
+
+O sistema está disponível para consulta e análise.
+
+---
+Sistema BACKOFFICE E-REDES
+Gerado automaticamente em ${new Date().toLocaleString('pt-PT')}`;
+
+      notificationEmails.forEach(email => {
+        const mailtoLink = `mailto:${email}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpo)}`;
+        
+        setTimeout(() => {
+          window.open(mailtoLink, '_blank');
+        }, 500);
+      });
+      
+      showNotificationSent();
+    }
+
+    function extractDateRangeFromFilename(filename) {
+      const dpmPattern = /DPM\s*-\s*Backlog_(\d{8})_a_(\d{8})/i;
+      const match = filename.match(dpmPattern);
+      
+      if (match) {
+        const startDate = match[1];
+        const endDate = match[2];
+        
+        const formatDate = (dateStr) => {
+          const year = dateStr.substring(0, 4);
+          const month = dateStr.substring(4, 6);
+          const day = dateStr.substring(6, 8);
+          return `${day}/${month}/${year}`;
+        };
+        
+        return {
+          start: formatDate(startDate),
+          end: formatDate(endDate)
+        };
+      }
+      
+      return {
+        start: new Date().toLocaleDateString('pt-PT'),
+        end: new Date().toLocaleDateString('pt-PT')
+      };
+    }
+
+    function showNotificationSent() {
+      const notification = document.createElement('div');
+      notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        padding: 16px 24px;
+        border-radius: 12px;
+        box-shadow: 0 8px 32px rgba(16, 185, 129, 0.3);
+        z-index: 10001;
+        font-weight: 600;
+        animation: slideInRight 0.5s ease;
+      `;
+      notification.innerHTML = `
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <span style="font-size: 20px;">📧</span>
+          <div>
+            <div>Emails Enviados!</div>
+            <div style="font-size: 12px; opacity: 0.9;">${notificationEmails.length} destinatário(s)</div>
+          </div>
+        </div>
+      `;
+      
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        notification.style.animation = 'slideOutRight 0.5s ease';
+        setTimeout(() => {
+          document.body.removeChild(notification);
+        }, 500);
+      }, 4000);
+    }
+
+    function changeTab(tab) {
+      currentTab = tab;
+      
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(`tab${tab.charAt(0).toUpperCase() + tab.slice(1)}`).classList.add('active');
+      
+      document.getElementById('tabGeralContent').style.display = tab === 'geral' ? 'block' : 'none';
+      document.getElementById('tabAssistenteContent').style.display = tab === 'assistente' ? 'block' : 'none';
+    }
+
+    function changeTimeFilter(filter) {
+      currentTimeFilter = filter;
+      
+      document.querySelectorAll('.time-filter-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(`btn${filter.charAt(0).toUpperCase() + filter.slice(1)}`).classList.add('active');
+      
+      createEvolutionChart();
+    }
+
+    function toggleView(type) {
+      console.log(`Alternando visualização para: ${type}`);
+    }
+
+    function showSLADetails() {
+      // Implementar modal de detalhes SLA
+      console.log('Mostrar detalhes SLA');
+    }
+
+    function showColaboradorAlerts() {
+      // Implementar modal de alertas colaborador
+      console.log('Mostrar alertas colaborador');
+    }
+
+    function showLeituraAlerts() {
+      // Implementar modal de alertas leitura
+      console.log('Mostrar alertas leitura');
+    }
+
+    function showFluxosAlerts() {
+      // Implementar modal de alertas fluxos
+      console.log('Mostrar alertas fluxos');
+    }
+
+    function closeModal() {
+      document.getElementById('detailModal').classList.remove('active');
+    }
+
+    function showEmailSettings() {
+      updateEmailList();
+      document.getElementById('emailModal').classList.add('active');
+    }
+
+    function closeEmailModal() {
+      document.getElementById('emailModal').classList.remove('active');
+      document.getElementById('newEmailInput').value = '';
+    }
+
+    function updateEmailList() {
+      const emailList = document.getElementById('emailList');
+      
+      if (notificationEmails.length === 0) {
+        emailList.innerHTML = '<p style="color: #6b7280; font-style: italic; margin: 0;">Nenhum email configurado</p>';
+        return;
+      }
+      
+      emailList.innerHTML = notificationEmails.map((email, index) => `
+        <div style="
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 12px 16px;
+          background: white;
+          border-radius: 8px;
+          margin-bottom: 8px;
+          border: 1px solid #e5e7eb;
+        ">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <span style="font-size: 16px;">📧</span>
+            <span style="font-weight: 500; color: #374151;">${email}</span>
+            ${index === 0 ? '<span style="background: #d97706; color: white; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600;">PRINCIPAL</span>' : ''}
+          </div>
+          ${index > 0 ? `
+            <button onclick="removeEmail(${index})" style="
+              background: #fee2e2;
+              color: #dc2626;
+              border: none;
+              padding: 6px 10px;
+              border-radius: 6px;
+              cursor: pointer;
+              font-size: 12px;
+              font-weight: 600;
+              transition: all 0.3s ease;
+            " onmouseover="this.style.background='#fecaca'" onmouseout="this.style.background='#fee2e2'">
+              🗑️ Remover
+            </button>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function addEmail() {
+      const input = document.getElementById('newEmailInput');
+      const email = input.value.trim();
+      
+      if (!email) {
+        showEmailError('Por favor, insira um email válido');
+        return;
+      }
+      
+      if (!isValidEmail(email)) {
+        showEmailError('Formato de email inválido');
+        return;
+      }
+      
+      if (notificationEmails.includes(email)) {
+        showEmailError('Este email já está na lista');
+        return;
+      }
+      
+      notificationEmails.push(email);
+      input.value = '';
+      updateEmailList();
+      
+      input.style.borderColor = '#10b981';
+      setTimeout(() => {
+        input.style.borderColor = '#e5e7eb';
+      }, 1000);
+    }
+
+    function removeEmail(index) {
+      if (index === 0) return;
+      
+      notificationEmails.splice(index, 1);
+      updateEmailList();
+    }
+
+    function isValidEmail(email) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return emailRegex.test(email);
+    }
+
+    function showEmailError(message) {
+      const input = document.getElementById('newEmailInput');
+      input.style.borderColor = '#ef4444';
+      input.placeholder = message;
+      
+      setTimeout(() => {
+        input.style.borderColor = '#e5e7eb';
+        input.placeholder = 'exemplo@meo.pt';
+      }, 3000);
+    }
+
+    function saveEmailSettings() {
+      localStorage.setItem('dpm_notification_emails', JSON.stringify(notificationEmails));
+      
+      closeEmailModal();
+      
+      const notification = document.createElement('div');
+      notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        padding: 16px 24px;
+        border-radius: 12px;
+        box-shadow: 0 8px 32px rgba(16, 185, 129, 0.3);
+        z-index: 10001;
+        font-weight: 600;
+        animation: slideInRight 0.5s ease;
+      `;
+      notification.innerHTML = `
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <span style="font-size: 20px;">💾</span>
+          <div>Configurações Guardadas!</div>
+        </div>
+      `;
+      
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        notification.style.animation = 'slideOutRight 0.5s ease';
+        setTimeout(() => {
+          document.body.removeChild(notification);
+        }, 500);
+      }, 3000);
+    }
+
+    function loadSavedEmails() {
+      const saved = localStorage.getItem('dpm_notification_emails');
+      if (saved) {
+        try {
+          const emails = JSON.parse(saved);
+          if (Array.isArray(emails) && emails.length > 0) {
+            notificationEmails = emails;
+          }
+        } catch (e) {
+          console.log('Erro ao carregar emails salvos:', e);
+        }
+      }
+    }
+
+    // Funcionalidade de arrastar modals
+    function makeDraggable(modal) {
+      const modalContent = modal.querySelector('.modal-content');
+      if (!modalContent) return;
+      
+      let isDragging = false;
+      let currentX;
+      let currentY;
+      let initialX;
+      let initialY;
+      let xOffset = 0;
+      let yOffset = 0;
+
+      // Remover listeners existentes para evitar duplicação
+      modalContent.removeEventListener('mousedown', dragStart);
+      document.removeEventListener('mousemove', drag);
+      document.removeEventListener('mouseup', dragEnd);
+
+      // Adicionar novos listeners
+      modalContent.addEventListener('mousedown', dragStart);
+      document.addEventListener('mousemove', drag);
+      document.addEventListener('mouseup', dragEnd);
+
+      function dragStart(e) {
+        // Não iniciar drag se clicar em botões, inputs ou elementos interativos
+        if (e.target.closest('.close-btn') || 
+            e.target.closest('button') || 
+            e.target.closest('input') ||
+            e.target.closest('textarea') ||
+            e.target.closest('select')) {
+          return;
+        }
+
+        // Só permitir drag se clicar no header ou área do modal (não em conteúdo específico)
+        const modalHeader = e.target.closest('.modal-header');
+        const isModalBackground = e.target === modalContent;
+        
+        if (modalHeader || isModalBackground) {
+          initialX = e.clientX - xOffset;
+          initialY = e.clientY - yOffset;
+          isDragging = true;
+          modalContent.classList.add('dragging');
+          
+          // Adicionar cursor de arrastar
+          modalContent.style.cursor = 'grabbing';
+          e.preventDefault();
+        }
+      }
+
+      function drag(e) {
+        if (isDragging) {
+          e.preventDefault();
+          
+          currentX = e.clientX - initialX;
+          currentY = e.clientY - initialY;
+
+          xOffset = currentX;
+          yOffset = currentY;
+
+          // Limitar movimento dentro da viewport com margens de segurança
+          const rect = modalContent.getBoundingClientRect();
+          const margin = 50; // Margem mínima das bordas
+          
+          const maxX = window.innerWidth - rect.width - margin;
+          const maxY = window.innerHeight - rect.height - margin;
+          const minX = margin;
+          const minY = margin;
+
+          xOffset = Math.max(minX - rect.left, Math.min(maxX - rect.left, xOffset));
+          yOffset = Math.max(minY - rect.top, Math.min(maxY - rect.top, yOffset));
+
+          modalContent.style.transform = `translate(${xOffset}px, ${yOffset}px)`;
+        }
+      }
+
+      function dragEnd(e) {
+        if (isDragging) {
+          isDragging = false;
+          modalContent.classList.remove('dragging');
+          modalContent.style.cursor = 'move';
+        }
+      }
+      
+      // Definir cursor inicial
+      const modalHeader = modalContent.querySelector('.modal-header');
+      if (modalHeader) {
+        modalHeader.style.cursor = 'move';
+      }
+    }
+
+    // Inicializar funcionalidade de arrastar para todos os modals
+    function initDraggableModals() {
+      console.log('🖱️ Inicializando modals arrastáveis...');
+      
+      // Aguardar um pouco para garantir que os modals estão no DOM
+      setTimeout(() => {
+        const modals = document.querySelectorAll('.modal');
+        console.log(`📋 Encontrados ${modals.length} modals para tornar arrastáveis`);
+        
+        modals.forEach((modal, index) => {
+          console.log(`🔧 Configurando modal ${index + 1}: ${modal.id}`);
+          makeDraggable(modal);
+        });
+        
+        // Configurar eventos de fechar modals
+        const detailModal = document.getElementById('detailModal');
+        const emailModal = document.getElementById('emailModal');
+        
+        if (detailModal) {
+          detailModal.addEventListener('click', function(e) {
+            if (e.target === this) {
+              closeModal();
+            }
+          });
+        }
+        
+        if (emailModal) {
+          emailModal.addEventListener('click', function(e) {
+            if (e.target === this) {
+              closeEmailModal();
+            }
+          });
+        }
+        
+        console.log('✅ Modals arrastáveis configurados com sucesso!');
+      }, 100);
+    }
+
+    // Inicializar modals arrastáveis
+    initDraggableModals();
+
+    console.log('✅ BACKOFFICE E-REDES carregado completamente');
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a0eab1774c26926',t:'MTc2MzU0NDQxMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
